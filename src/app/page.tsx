@@ -15,6 +15,7 @@ function formatBytes(bytes, decimals = 2) {
 }
 
 export default function Home() {
+  const [counter, setCounter] = useState(0);
   const [loadingWasm, setLoadingWasm] = useState(true);
   const [loading, setLoading] = useState(false);
   const [beforeImageUrl, setBeforeImageUrl] = useState('');
@@ -107,6 +108,9 @@ export default function Home() {
           <h2>After</h2>
           <img src={afterImageUrl} />
           <label>{formatBytes(fileSizes.after)}</label>
+        </div>
+        <div>
+          <button onClick={() => setCounter(prev => prev+1)}>{counter}</button>
         </div>
       </div>
       <Script src="/wasm/webp.js" strategy="beforeInteractive" />
