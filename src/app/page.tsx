@@ -26,6 +26,7 @@ function formatBytes(bytes, decimals = 2) {
 
 export default function Home() {
   const [counter, setCounter] = useState(0);
+  const [quality, setQuality] = useState(80);
   const [loadingWasm, setLoadingWasm] = useState(true);
   const [loading, setLoading] = useState(false);
   const [beforeImageUrl, setBeforeImageUrl] = useState("");
@@ -92,7 +93,7 @@ export default function Home() {
     const image = await loadImage(file);
     const p = api.create_buffer(image.width, image.height);
     WasmModule.HEAP8.set(image.data, p);
-    api.encode(p, image.width, image.height, 80);
+    api.encode(p, image.width, image.height, quality);
     const resultPointer = api.get_result_pointer();
     const resultSize = api.get_result_size();
     const resultView = new Uint8Array(
@@ -123,6 +124,10 @@ export default function Home() {
         >
           {loading ? "Loading..." : "Convert"}
         </button>
+      </div>
+      <div className="flex justify-center items-center">
+        <input min="1" value={quality} type="range" onChange={(e) => setQuality(e.target.value)} />
+        <label className="ml-2">{quality}</label>
       </div>
       <div className="flex flex-row gap-2 mt-5">
         <div className="h-full w-full min-w-[100px] min-h-[100px] max-w-[500px] bg-slate-500 rounded-md p-2 text-white">
