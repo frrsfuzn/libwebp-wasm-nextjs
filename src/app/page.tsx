@@ -26,7 +26,7 @@ export default function Home() {
     return () => {
       workerRef.current?.terminate();
     }
-  }, [file]);
+  }, []);
 
   const onFileChange = (e) => {
     const file = e?.target?.files[0];
