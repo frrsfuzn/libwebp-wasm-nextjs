@@ -130,7 +130,7 @@ export default function Home() {
     <main className="max-w-3xl mx-auto flex min-h-screen flex-col items-center justify-center p-5">
       <h1 className="text-3xl mb-2">Webp Convertor</h1>
       <div className="mb-5">
-        <p>This service employs library ilbwebp and WebAssembly (WASM) to seamlessly convert files directly within your browser. Rest assured, your files remain secure as they are never transmitted to the server during the conversion process. Your privacy and data safety are our top priorities.</p>
+        <p>This service employs library ilbwebp and WebAssembly (WASM) to seamlessly convert files directly within your browser. Rest assured, your files remain secure as they are never transmitted to the server during the conversion process.</p>
       </div>
       <div className="w-full max-w-[400px]">
         <div
@@ -202,14 +202,14 @@ export default function Home() {
         {files.map((file) => (
           <div
             key={file.url}
-            className={`flex flex-col sm:flex-row max-sm:h-[327px] w-full border-2 ${
+            className={`flex flex-col sm:flex-row max-sm:h-[327px] h-[112px] w-full border-2 ${
               file.status !== "done" ? "border-slate-500" : "border-green-600"
             } p-2 rounded-lg gap-2`}
           >
-            <div className="flex justify-center items-center">
+            <div className="flex justify-center items-center overflow-hidden sm:w-[90px] sm:h-[90px]">
               <img
                 alt="preview"
-                className="sm:max-w-[160px] max-w-[300px] sm:max-h-[105px] max-h-[120px]"
+                className="sm:max-w-[160px] max-sm:w-full sm:h-full sm:max-h-[105px]"
                 src={file.url}
               />
             </div>
