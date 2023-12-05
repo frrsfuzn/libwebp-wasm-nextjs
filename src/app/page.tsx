@@ -117,14 +117,20 @@ export default function Home() {
   }
 
   async function convertToWebp() {
+    if(files.length>0){
+      setFiles((prev) => prev.map((file) => ({...file, status: 'queued'})))
+    }
     setLoading(true);
     setStartProcessing(true);
     setProcessingFileIndex(0);
   }
 
   return (
-    <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-5">
-      <h1 className="text-3xl mb-10">Webp Convertor</h1>
+    <main className="max-w-3xl mx-auto flex min-h-screen flex-col items-center justify-center p-5">
+      <h1 className="text-3xl mb-2">Webp Convertor</h1>
+      <div className="mb-5">
+        <p>This service employs library ilbwebp and WebAssembly (WASM) to seamlessly convert files directly within your browser. Rest assured, your files remain secure as they are never transmitted to the server during the conversion process. Your privacy and data safety are our top priorities.</p>
+      </div>
       <div className="w-full max-w-[400px]">
         <div
           className={`flex justify-between items-stretch border-2 ${
@@ -160,6 +166,7 @@ export default function Home() {
         />
       </div>
       <div className="flex justify-center items-center">
+        <label className="mr-5">Quality</label>
         <input
           disabled={loading}
           min="1"
@@ -169,24 +176,39 @@ export default function Home() {
           onChange={(e) => setQuality(parseInt(e.target.value))}
         />
         <input
-          className="ml-5 w-14 border-2 border-slate-500 p-1 rounded-md"
-          type="number"
+          className="ml-5 w-10 border-2 border-slate-500 px-1 rounded-md"
           value={quality}
-          onChange={(e) => setQuality(parseInt(e.target.value))}
+          onKeyDown={(e) => {
+            if(e.code === 'ArrowUp'){
+              if(quality < 100) {
+                setQuality((prev) => prev+1)
+              }
+            } else if(e.code === 'ArrowDown'){
+              if(quality > 1) {
+                setQuality((prev) => prev-1)
+              }
+            }
+          }}
+          onChange={(e) => {
+            const valueInt = parseInt(e.target.value);
+            if(valueInt > 0 && valueInt <= 100) {
+              setQuality(valueInt)
+            }
+          }}
         />
       </div>
-      <div className="flex flex-col gap-2 mt-5 w-full">
+      <div className="flex flex-1 flex-col gap-2 mt-5 w-full">
         {files.map((file) => (
           <div
             key={file.url}
-            className={`flex flex-col md:flex-row w-full border-2 ${
+            className={`flex flex-col sm:flex-row max-sm:h-[327px] w-full border-2 ${
               file.status !== "done" ? "border-slate-500" : "border-green-600"
             } p-2 rounded-lg gap-2`}
           >
             <div className="flex justify-center items-center">
               <img
                 alt="preview"
-                className="md:w-[130px] w-[300px]"
+                className="sm:w-[160px] w-[300px]"
                 src={file.url}
               />
             </div>
@@ -211,6 +233,9 @@ export default function Home() {
             </div>
           </div>
         ))}
+      </div>
+      <div className="mt-5">
+        <p className="text-sm">Created by <a href="https://frrsfuzn.github.io/" target="_blank" className="text-red-700">Mochamad Farras Fauzan</a></p>
       </div>
     </main>
   );

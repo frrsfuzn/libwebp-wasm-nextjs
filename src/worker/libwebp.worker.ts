@@ -36,14 +36,12 @@ function convertToWebp(WasmModule, image, quality){
 }
 
 addEventListener("message", async ({ data: { baseUrl, image, quality } }) => {
-  console.log('wasmmodule', WasmModule);
     if(!WasmModule){
         WasmModule = await wasm({}, baseUrl);
         convertToWebp(WasmModule, image, quality)
     }else{
         convertToWebp(WasmModule, image, quality)
     }
-    console.log('wasmmodule', WasmModule);
 });
 
 export {};
