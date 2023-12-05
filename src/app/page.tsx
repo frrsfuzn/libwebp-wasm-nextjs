@@ -107,6 +107,7 @@ export default function Home() {
           onChange={onFileChange}
           multiple
           type="file"
+          accept="image/*"
         ></input>
         <button
           disabled={!Boolean(files.length) || loading}
