@@ -7,8 +7,15 @@ type QueuedFile = {
   url: string;
   urlAfter: string;
   sizeAfter: number | null;
-  status: 'queued' | 'processing' | 'done'
+  status: "queued" | "processing" | "done";
 };
+
+/*
+  Todo:
+  - sytling the page
+  > use icon to indicate the progress
+  - user able to discard selected file
+*/
 
 export default function Home() {
   const [quality, setQuality] = useState(80);
@@ -17,11 +24,19 @@ export default function Home() {
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [processingFileIndex, setProcessingFileIndex] = useState(0);
   const workerRef = useRef<Worker | null>(null);
+  const inputFileRef = useRef(null);
 
-  const processFile = useCallback(async (file: File) => {
-    const image = await loadImage(file);
-    workerRef.current?.postMessage({ baseUrl: window.location.href, image, quality })
-}, [quality])
+  const processFile = useCallback(
+    async (file: File) => {
+      const image = await loadImage(file);
+      workerRef.current?.postMessage({
+        baseUrl: window.location.href,
+        image,
+        quality,
+      });
+    },
+    [quality]
+  );
 
   useEffect(() => {
     workerRef.current = new Worker(
@@ -29,60 +44,64 @@ export default function Home() {
     );
     return () => {
       workerRef.current?.terminate();
-    }
-  }, [])
+    };
+  }, []);
 
   useEffect(() => {
-    if(workerRef.current){
+    if (workerRef.current) {
       workerRef.current.onmessage = ({ data: { result, resultSize } }) => {
         const blob = new Blob([result], { type: "image/webp" });
         const blobURL = URL.createObjectURL(blob);
-        setFiles((prev) => prev.map((file, index) => {
-          if(index === processingFileIndex){
-            return {
-              ...file,
-              urlAfter: blobURL,
-              sizeAfter: resultSize,
-              status: 'done'
+        setFiles((prev) =>
+          prev.map((file, index) => {
+            if (index === processingFileIndex) {
+              return {
+                ...file,
+                urlAfter: blobURL,
+                sizeAfter: resultSize,
+                status: "done",
+              };
             }
-          }
-          return file;
-        }))
-        if(processingFileIndex < files.length) {
+            return file;
+          })
+        );
+        if (processingFileIndex < files.length) {
           setProcessingFileIndex((prev) => prev + 1);
         }
+      };
     }
-    };
   }, [processingFileIndex, files.length]);
 
   useEffect(() => {
-    if(startProcessing){
-      if(processingFileIndex < files.length){
+    if (startProcessing) {
+      if (processingFileIndex < files.length) {
         processFile(files[processingFileIndex].file);
-        setFiles((prev) => prev.map((file, index) => {
-          if(index === processingFileIndex) {
-            return {
-              ...file,
-              status: 'processing'
-            };
-          }
-          return file;
-        }))
+        setFiles((prev) =>
+          prev.map((file, index) => {
+            if (index === processingFileIndex) {
+              return {
+                ...file,
+                status: "processing",
+              };
+            }
+            return file;
+          })
+        );
       } else {
         setLoading(false);
         setStartProcessing(false);
       }
     }
-  }, [processingFileIndex, startProcessing, files.length, processFile]) 
+  }, [processingFileIndex, startProcessing, files.length, processFile]);
 
   const onFileChange = (e) => {
     const queuedFiles =
       Array.from(e?.target?.files)?.map((file) => ({
         file: file as File,
         url: URL.createObjectURL(file as File),
-        urlAfter: '',
+        urlAfter: "",
         sizeAfter: null,
-        status: 'queued' as const,
+        status: "queued" as const,
       })) || [];
     setFiles(queuedFiles);
   };
@@ -104,23 +123,41 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <h1>Webp Convertor</h1>
-      <div>
+    <main className="container mx-auto flex min-h-screen flex-col items-center justify-center p-5">
+      <h1 className="text-3xl mb-10">Webp Convertor</h1>
+      <div className="w-full max-w-[400px]">
+        <div
+          className={`flex justify-between items-stretch border-2 ${
+            !Boolean(files.length) || loading
+              ? "border-slate-500"
+              : "border-green-600"
+          } rounded-md mb-2 overflow-hidden`}
+        >
+          <div
+            onClick={() => inputFileRef.current?.click()}
+            className="flex items-center flex-1 pl-2 hover:cursor-pointer"
+          >
+            {files.length > 0
+              ? `${files.length} selected file`
+              : "Select files"}
+          </div>
+          <button
+            disabled={!Boolean(files.length) || loading}
+            onClick={convertToWebp}
+            className="bg-green-600 disabled:bg-slate-500 p-2 text-white hover:cursor-pointer disabled:hover:cursor-not-allowed hover:bg-green-500"
+          >
+            {loading ? "Loading..." : "Convert"}
+          </button>
+        </div>
         <input
           disabled={loading}
           onChange={onFileChange}
           multiple
           type="file"
           accept="image/*"
-        ></input>
-        <button
-          disabled={!Boolean(files.length) || loading}
-          onClick={convertToWebp}
-          className="bg-green-600 disabled:bg-slate-500 p-2 rounded-lg text-white"
-        >
-          {loading ? "Loading..." : "Convert"}
-        </button>
+          className="hidden"
+          ref={inputFileRef}
+        />
       </div>
       <div className="flex justify-center items-center">
         <input
@@ -131,20 +168,46 @@ export default function Home() {
           type="range"
           onChange={(e) => setQuality(parseInt(e.target.value))}
         />
-        <label className="ml-2">{quality}</label>
+        <input
+          className="ml-5 w-14 border-2 border-slate-500 p-1 rounded-md"
+          type="number"
+          value={quality}
+          onChange={(e) => setQuality(parseInt(e.target.value))}
+        />
       </div>
       <div className="flex flex-col gap-2 mt-5 w-full">
         {files.map((file) => (
-          <div key={file.url} className="flex flex-row w-full bg-sky-300 p-2 rounded-lg gap-2">
-            <img alt="preview" width={200} src={file.url} />
+          <div
+            key={file.url}
+            className={`flex flex-col md:flex-row w-full border-2 ${
+              file.status !== "done" ? "border-slate-500" : "border-green-600"
+            } p-2 rounded-lg gap-2`}
+          >
+            <div className="flex justify-center items-center">
+              <img
+                alt="preview"
+                className="md:w-[130px] w-[300px]"
+                src={file.url}
+              />
+            </div>
             <div className="flex flex-col flex-1">
               <label>{file.file.name}</label>
               <label>{formatBytes(file.file.size)}</label>
             </div>
             <div className="flex flex-col">
               <label>Status: {file.status}</label>
-              {file.status === 'done' && <label>{formatBytes(file.sizeAfter)}</label>}
-              {file.status === 'done' && <a className="p-1 bg-teal-500 rounded-md" href={file.urlAfter} download={file.file.name.split('.')[0]}>Download</a>}
+              {file.status === "done" && (
+                <label>{formatBytes(file.sizeAfter)}</label>
+              )}
+              {file.status === "done" && (
+                <a
+                  className="p-1 bg-teal-500 rounded-md text-center"
+                  href={file.urlAfter}
+                  download={file.file.name.split(".")[0]}
+                >
+                  Download
+                </a>
+              )}
             </div>
           </div>
         ))}
