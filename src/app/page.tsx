@@ -209,7 +209,7 @@ export default function Home() {
             <div className="flex justify-center items-center">
               <img
                 alt="preview"
-                className="sm:w-[160px] w-[300px]"
+                className="sm:max-w-[160px] max-w-[300px] sm:max-h-[105px] max-h-[120px]"
                 src={file.url}
               />
             </div>
