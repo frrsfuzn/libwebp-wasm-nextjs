@@ -27,26 +27,31 @@ export default function Home() {
     workerRef.current = new Worker(
       new URL("../worker/libwebp.worker.ts", import.meta.url)
     );
-    workerRef.current.onmessage = ({ data: { result, resultSize } }) => {
-      const blob = new Blob([result], { type: "image/webp" });
-      const blobURL = URL.createObjectURL(blob);
-      setFiles((prev) => prev.map((file, index) => {
-        if(index === processingFileIndex){
-          return {
-            ...file,
-            urlAfter: blobURL,
-            sizeAfter: resultSize,
-            status: 'done'
-          }
-        }
-        return file;
-      }))
-      if(processingFileIndex < files.length) {
-        setProcessingFileIndex((prev) => prev + 1);
-      }
-    };
     return () => {
       workerRef.current?.terminate();
+    }
+  }, [])
+
+  useEffect(() => {
+    if(workerRef.current){
+      workerRef.current.onmessage = ({ data: { result, resultSize } }) => {
+        const blob = new Blob([result], { type: "image/webp" });
+        const blobURL = URL.createObjectURL(blob);
+        setFiles((prev) => prev.map((file, index) => {
+          if(index === processingFileIndex){
+            return {
+              ...file,
+              urlAfter: blobURL,
+              sizeAfter: resultSize,
+              status: 'done'
+            }
+          }
+          return file;
+        }))
+        if(processingFileIndex < files.length) {
+          setProcessingFileIndex((prev) => prev + 1);
+        }
+    }
     };
   }, [processingFileIndex, files.length]);
 
