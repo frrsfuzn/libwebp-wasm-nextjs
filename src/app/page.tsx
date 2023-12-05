@@ -42,6 +42,7 @@ export default function Home() {
     workerRef.current = new Worker(
       new URL("../worker/libwebp.worker.ts", import.meta.url)
     );
+    workerRef.current.postMessage({ baseUrl: window.location.href });
     return () => {
       workerRef.current?.terminate();
     };
