@@ -23,6 +23,7 @@ export default function Home() {
   const [startProcessing, setStartProcessing] = useState(false);
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [processingFileIndex, setProcessingFileIndex] = useState(0);
+  const [previewImage, setPreviewImage] = useState({ url: "", isOpen: false });
   const workerRef = useRef<Worker | null>(null);
   const inputFileRef = useRef(null);
 
@@ -118,8 +119,8 @@ export default function Home() {
   }
 
   async function convertToWebp() {
-    if(files.length>0){
-      setFiles((prev) => prev.map((file) => ({...file, status: 'queued'})))
+    if (files.length > 0) {
+      setFiles((prev) => prev.map((file) => ({ ...file, status: "queued" })));
     }
     setLoading(true);
     setStartProcessing(true);
@@ -130,9 +131,14 @@ export default function Home() {
     <main className="max-w-3xl mx-auto flex min-h-screen flex-col items-center justify-center p-5">
       <h1 className="text-3xl mb-2">Webp Convertor</h1>
       <div className="mb-5">
-        <p>This service employs library ilbwebp and WebAssembly (WASM) to seamlessly convert files directly within your browser. Rest assured, your files remain secure as they are never transmitted to the server during the conversion process.</p>
+        <p>
+          This service employs library ilbwebp and WebAssembly (WASM) to
+          seamlessly convert files directly within your browser. Rest assured,
+          your files remain secure as they are never transmitted to the server
+          during the conversion process.
+        </p>
       </div>
-      <div className="w-full max-w-[400px]">
+      <div className="w-full max-w-lg">
         <div
           className={`flex justify-between items-stretch border-2 ${
             !Boolean(files.length) || loading
@@ -180,20 +186,20 @@ export default function Home() {
           className="ml-5 w-10 border-2 border-slate-500 px-1 rounded-md"
           value={quality}
           onKeyDown={(e) => {
-            if(e.code === 'ArrowUp'){
-              if(quality < 100) {
-                setQuality((prev) => prev+1)
+            if (e.code === "ArrowUp") {
+              if (quality < 100) {
+                setQuality((prev) => prev + 1);
               }
-            } else if(e.code === 'ArrowDown'){
-              if(quality > 1) {
-                setQuality((prev) => prev-1)
+            } else if (e.code === "ArrowDown") {
+              if (quality > 1) {
+                setQuality((prev) => prev - 1);
               }
             }
           }}
           onChange={(e) => {
             const valueInt = parseInt(e.target.value);
-            if(valueInt > 0 && valueInt <= 100) {
-              setQuality(valueInt)
+            if (valueInt > 0 && valueInt <= 100) {
+              setQuality(valueInt);
             }
           }}
         />
@@ -202,14 +208,17 @@ export default function Home() {
         {files.map((file) => (
           <div
             key={file.url}
-            className={`flex flex-col sm:flex-row max-sm:h-[327px] h-[112px] w-full border-2 ${
+            className={`flex flex-col sm:flex-row max-sm:h-96 h-28 w-full border-2 ${
               file.status !== "done" ? "border-slate-500" : "border-green-600"
             } p-2 rounded-lg gap-2`}
           >
-            <div className="flex justify-center items-center overflow-hidden sm:w-[90px] sm:h-[90px]">
+            <div
+              className="flex justify-center items-center overflow-hidden sm:w-24 h-[560px] sm:h-24"
+              onClick={() => setPreviewImage({ url: file.url, isOpen: true })}
+            >
               <img
                 alt="preview"
-                className="sm:max-w-[160px] max-sm:w-full sm:h-full sm:max-h-[105px]"
+                className="w-full h-full object-cover cursor-pointer"
                 src={file.url}
               />
             </div>
@@ -236,8 +245,30 @@ export default function Home() {
         ))}
       </div>
       <div className="mt-5">
-        <p className="text-sm">Created by <a href="https://frrsfuzn.github.io/" target="_blank" className="text-red-700">Mochamad Farras Fauzan</a></p>
+        <p className="text-sm">
+          Created by{" "}
+          <a
+            href="https://frrsfuzn.github.io/"
+            target="_blank"
+            className="text-red-700"
+          >
+            Mochamad Farras Fauzan
+          </a>
+        </p>
       </div>
+      {previewImage.isOpen && (
+        <div
+          className="fixed top-0 left-0 right-0 bottom-0 flex justify-center items-center backdrop-blur-sm backdrop-brightness-90"
+          onClick={() => setPreviewImage({ url: "", isOpen: false })}
+        >
+          <div className="sm:max-w-[80%] sm:max-h-[80%] max-w-[90%] max-h-[90%] bg-slate-600 flex flex-col p-2 rounded-md">
+            <h1 className="mx-auto text-white">Preview Image</h1>
+            <div className="w-full h-full overflow-y-auto">
+              <img className="w-full" src={previewImage.url} />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
