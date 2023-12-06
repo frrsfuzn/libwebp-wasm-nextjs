@@ -90,16 +90,18 @@ function MainConverter() {
     }
   }, [processingFileIndex, startProcessing, files.length, processFile]);
 
-  const onFileChange = (e) => {
-    const queuedFiles =
-      Array.from(e?.target?.files)?.map((file) => ({
-        file: file as File,
-        url: URL.createObjectURL(file as File),
-        urlAfter: "",
-        sizeAfter: null,
-        status: "queued" as const,
-      })) || [];
-    setFiles(queuedFiles);
+  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const queuedFiles =
+        Array.from(e?.target?.files)?.map((file) => ({
+          file: file as File,
+          url: URL.createObjectURL(file as File),
+          urlAfter: "",
+          sizeAfter: null,
+          status: "queued" as const,
+        })) || [];
+      setFiles(queuedFiles);
+    } 
   };
 
   async function loadImage(file: File) {
@@ -144,8 +146,9 @@ function MainConverter() {
             afterSize={file.sizeAfter || 0}
             urlAfter={file.urlAfter}
             status={file.status}
-            onClickImage={() => () =>
-              setPreviewImage({ url: file.url, isOpen: true })}
+            onClickImage={() =>
+              setPreviewImage({ url: file.url, isOpen: true })
+            }
           />
         ))}
       </div>
