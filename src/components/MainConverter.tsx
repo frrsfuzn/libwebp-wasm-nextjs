@@ -12,6 +12,16 @@ type QueuedFile = {
   status: "queued" | "processing" | "done";
 };
 
+async function loadImage(file: File) {
+  const img = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx: CanvasRenderingContext2D | null = canvas.getContext("2d");
+  ctx?.drawImage(img, 0, 0);
+  return ctx?.getImageData(0, 0, img.width, img.height);
+}
+
 function MainConverter() {
   const [quality, setQuality] = useState(80);
   const [loading, setLoading] = useState(false);
@@ -32,6 +42,7 @@ function MainConverter() {
     },
     [quality]
   );
+  const processingFile = files[processingFileIndex]?.file;
 
   useEffect(() => {
     workerRef.current = new Worker(
@@ -61,34 +72,21 @@ function MainConverter() {
             return file;
           })
         );
-        if (processingFileIndex < files.length) {
+        if (processingFileIndex + 1 < files.length) {
           setProcessingFileIndex((prev) => prev + 1);
+        } else {
+          setLoading(false);
+          setStartProcessing(false);
         }
       };
     }
   }, [processingFileIndex, files.length]);
 
   useEffect(() => {
-    if (startProcessing) {
-      if (processingFileIndex < files.length) {
-        processFile(files[processingFileIndex].file);
-        setFiles((prev) =>
-          prev.map((file, index) => {
-            if (index === processingFileIndex) {
-              return {
-                ...file,
-                status: "processing",
-              };
-            }
-            return file;
-          })
-        );
-      } else {
-        setLoading(false);
-        setStartProcessing(false);
-      }
+    if (startProcessing && processingFile) {
+      void processFile(processingFile);
     }
-  }, [processingFileIndex, startProcessing, files.length, processFile]);
+  }, [processingFile, processFile, startProcessing]);
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -104,19 +102,14 @@ function MainConverter() {
     } 
   };
 
-  async function loadImage(file: File) {
-    const img = await createImageBitmap(file);
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx: CanvasRenderingContext2D | null = canvas.getContext("2d");
-    ctx?.drawImage(img, 0, 0);
-    return ctx?.getImageData(0, 0, img.width, img.height);
-  }
-
   async function convertToWebp() {
     if (files.length > 0) {
-      setFiles((prev) => prev.map((file) => ({ ...file, status: "queued" })));
+      setFiles((prev) =>
+        prev.map((file, index) => ({
+          ...file,
+          status: index === 0 ? "processing" : "queued",
+        }))
+      );
     }
     setLoading(true);
     setStartProcessing(true);
@@ -172,7 +165,11 @@ function MainConverter() {
           <div className="sm:max-w-[80%] sm:max-h-[80%] max-w-[90%] max-h-[90%] bg-slate-600 flex flex-col p-2 rounded-md">
             <h1 className="mx-auto text-white">Preview Image</h1>
             <div className="w-full h-full overflow-y-auto">
-              <img className="w-full" src={previewImage.url} />
+              <img
+                alt="Selected image preview"
+                className="w-full"
+                src={previewImage.url}
+              />
             </div>
           </div>
         </div>
