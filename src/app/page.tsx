@@ -51,83 +51,52 @@ export default function Home() {
         className="pointer-events-none absolute -left-52 top-[34rem] -z-10 h-[32rem] w-[32rem] rounded-full bg-forest-100/80 blur-[110px]"
       />
 
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-6 sm:px-8 lg:px-12">
-        <a
-          href="#converter"
-          className="group flex items-center gap-3 rounded-xl"
-          aria-label="WebP Studio home"
-        >
-          <span className="relative block h-11 w-11" aria-hidden="true">
-            <span className="absolute inset-1 rotate-[-8deg] rounded-[14px] bg-forest-900" />
-            <span className="absolute inset-0 flex rotate-[4deg] items-center justify-center rounded-[14px] border border-forest-900/10 bg-lime-300 text-forest-900 shadow-sm transition-transform duration-300 group-hover:rotate-0">
-              <ImageIcon className="h-5 w-5" />
+      <header className="sticky top-0 z-30 border-b border-ink/[0.08] bg-canvas/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:h-[4.5rem] sm:px-8">
+          <a
+            href="#converter"
+            className="group flex items-center gap-2.5 rounded-xl"
+            aria-label="WebP Studio home"
+          >
+            <span className="relative block h-9 w-9" aria-hidden="true">
+              <span className="absolute inset-1 rotate-[-8deg] rounded-[11px] bg-forest-900" />
+              <span className="absolute inset-0 flex rotate-[4deg] items-center justify-center rounded-[11px] border border-forest-900/10 bg-lime-300 text-forest-900 shadow-sm transition-transform duration-300 group-hover:rotate-0">
+                <ImageIcon className="h-[18px] w-[18px]" />
+              </span>
             </span>
-          </span>
-          <span>
-            <span className="block font-display text-lg font-black tracking-[-0.04em]">
+            <span className="font-display text-base font-black tracking-[-0.04em] sm:text-lg">
               WebP <span className="text-forest-600">Studio</span>
             </span>
-            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted sm:block">
-              Lighter images, naturally
-            </span>
-          </span>
-        </a>
-
-        <nav className="flex items-center gap-2 sm:gap-4" aria-label="Main navigation">
-          <span className="hidden items-center gap-2 rounded-full border border-forest-700/10 bg-paper/75 px-3.5 py-2 text-xs font-bold text-forest-700 backdrop-blur md:flex">
-            <span className="h-2 w-2 rounded-full bg-forest-500 shadow-[0_0_0_4px_rgba(35,135,104,0.12)]" />
-            Private by design
-          </span>
-          <a
-            href="#how-it-works"
-            className="rounded-full px-3 py-2 text-sm font-bold text-ink-muted transition-colors hover:text-ink sm:px-4"
-          >
-            How it works
           </a>
-        </nav>
+
+          <nav className="flex items-center gap-2 sm:gap-3" aria-label="Main navigation">
+            <span className="hidden items-center gap-1.5 text-xs font-bold text-forest-700 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-forest-500" />
+              100% local
+            </span>
+            <a
+              href="#how-it-works"
+              className="rounded-full border border-ink/10 bg-paper/70 px-3 py-1.5 text-xs font-bold text-ink-muted transition-colors hover:border-forest-500/30 hover:text-forest-700 sm:px-3.5 sm:py-2"
+            >
+              How it works
+            </a>
+          </nav>
+        </div>
       </header>
-
-      <section className="mx-auto max-w-6xl px-5 pb-10 pt-12 text-center sm:px-8 sm:pt-20 lg:pb-14 lg:pt-24">
-        <div className="mx-auto inline-flex animate-fade-up items-center gap-2 rounded-full border border-forest-700/10 bg-paper/80 px-3.5 py-2 text-[11px] font-black uppercase tracking-[0.16em] text-forest-700 shadow-sm backdrop-blur sm:text-xs">
-          <SparkleIcon className="h-3.5 w-3.5" />
-          Browser-native image compression
-        </div>
-
-        <h1 className="mx-auto mt-7 max-w-5xl animate-fade-up font-display text-[clamp(3.1rem,8.6vw,6.7rem)] font-black leading-[0.9] tracking-[-0.07em] [animation-delay:80ms]">
-          Make every image
-          <span className="relative mt-2 block text-forest-700">
-            web-ready.
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-1 left-[3%] -z-10 h-[18%] w-[94%] -rotate-1 rounded-full bg-lime-300/85 sm:-bottom-2"
-            />
-          </span>
-        </h1>
-
-        <p className="mx-auto mt-7 max-w-2xl animate-fade-up text-base leading-7 text-ink-muted [animation-delay:150ms] sm:text-lg sm:leading-8">
-          Shrink JPG, PNG, GIF, and more into crisp WebP files. No uploads, no
-          accounts, and no waiting for a server.
-        </p>
-
-        <div className="mx-auto mt-7 flex max-w-2xl animate-fade-up flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-bold text-ink-muted [animation-delay:220ms] sm:text-sm">
-          <span className="flex items-center gap-2">
-            <LockIcon className="h-4 w-4 text-forest-600" />
-            100% local processing
-          </span>
-          <span className="hidden h-1 w-1 rounded-full bg-ink/20 sm:block" />
-          <span className="flex items-center gap-2">
-            <SparkleIcon className="h-4 w-4 text-forest-600" />
-            WASM powered
-          </span>
-          <span className="hidden h-1 w-1 rounded-full bg-ink/20 sm:block" />
-          <span>Batch friendly</span>
-        </div>
-      </section>
 
       <section
         id="converter"
-        className="relative z-10 mx-auto w-full max-w-6xl scroll-mt-6 px-4 sm:px-8"
+        className="relative z-10 mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-2 pt-4 sm:px-8 sm:pt-6"
       >
+        <div className="mb-3 flex items-center justify-between gap-4 px-1 sm:mb-4">
+          <h1 className="font-display text-lg font-black tracking-[-0.04em] sm:text-xl">
+            Image to WebP
+          </h1>
+          <p className="hidden items-center gap-1.5 text-xs font-semibold text-ink-muted sm:flex">
+            <LockIcon className="h-3.5 w-3.5 text-forest-600" />
+            Files never leave your device
+          </p>
+        </div>
         <MainConverter />
       </section>
 
