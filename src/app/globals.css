@@ -1,3 +1,79 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-lime-300 text-forest-900;
+  }
+
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  [role="button"]:focus-visible {
+    @apply outline-none ring-4 ring-forest-500/20 ring-offset-2 ring-offset-paper;
+  }
+}
+
+@layer components {
+  .quality-range {
+    appearance: none;
+    height: 7px;
+    width: 100%;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .quality-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 25px;
+    height: 25px;
+    border-radius: 999px;
+    border: 5px solid #fffdf8;
+    background: #17785b;
+    box-shadow: 0 3px 12px rgba(9, 55, 43, 0.3);
+  }
+
+  .quality-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 5px solid #fffdf8;
+    background: #17785b;
+    box-shadow: 0 3px 12px rgba(9, 55, 43, 0.3);
+  }
+
+  .quality-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

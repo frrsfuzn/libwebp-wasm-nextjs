@@ -1,7 +1,7 @@
 import wasm from "../wasmjs/webp";
-let WasmModule;
+let WasmModule: any;
 
-function convertToWebp(WasmModule, image, quality){
+function convertToWebp(WasmModule: any, image: ImageData, quality: number, id: number) {
     const api = {
         version: WasmModule.cwrap("version", "number", []),
         create_buffer: WasmModule.cwrap("create_buffer", "number", [
@@ -32,15 +32,22 @@ function convertToWebp(WasmModule, image, quality){
       const result = new Uint8Array(resultView);
       api.free_result(resultPointer);
       api.destroy_buffer(p);
-      postMessage({ result, resultSize });
+      postMessage({ id, result, resultSize });
 }
 
-addEventListener("message", async ({ data: { baseUrl, image, quality } }) => {
-    if(!WasmModule){
-        WasmModule = await wasm({}, baseUrl);
-    }
-    if(WasmModule && image && quality){
-      convertToWebp(WasmModule, image, quality)
+addEventListener("message", async ({ data: { baseUrl, image, quality, id } }) => {
+    try {
+      if(!WasmModule){
+          WasmModule = await wasm({}, baseUrl);
+      }
+      if(WasmModule && image && quality && typeof id === "number"){
+        convertToWebp(WasmModule, image, quality, id)
+      }
+    } catch (error) {
+      postMessage({
+        id,
+        error: error instanceof Error ? error.message : "Unknown conversion error",
+      });
     }
 });
 
