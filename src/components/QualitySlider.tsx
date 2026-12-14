@@ -169,7 +169,7 @@ function QualitySlider({
       <div className="mt-auto pt-6">
         <button
           type="button"
-          disabled={!hasFiles || loading}
+          disabled={!hasFiles || disabled}
           onClick={onConvertButtonClick}
           className="group flex min-h-14 w-full items-center justify-between gap-4 rounded-[1rem] bg-forest-700 px-5 py-4 text-left text-sm font-black text-white shadow-float transition-all hover:-translate-y-0.5 hover:bg-forest-900 disabled:cursor-not-allowed disabled:bg-ink-muted/35 disabled:shadow-none"
         >
